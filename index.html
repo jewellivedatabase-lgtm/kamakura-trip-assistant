@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10231f"><title>Kamakura Smart Trip</title>
+<style>
+:root{--bg:#f3f5f2;--card:#fff;--ink:#172522;--muted:#687772;--green:#176b52;--line:#e2e9e4}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#10231f;color:white;padding:24px 18px}header h1{margin:0 0 5px;font-size:24px}header p{margin:0;color:#c3d4cd;font-size:13px}main{max-width:680px;margin:auto;padding:14px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.muted{color:var(--muted);font-size:13px;line-height:1.45}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--muted);text-transform:uppercase}.current{font-size:23px;font-weight:800;margin:8px 0}.row{display:flex;gap:9px;margin-top:10px}.row>*{flex:1}button{border:0;border-radius:12px;padding:14px;font-weight:750;font-size:15px;background:#e9f1ec;color:#15543f}.primary{background:var(--green);color:white}.dark{background:#172522;color:white}button:disabled{opacity:.4}.stop{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0}.active{border:2px solid var(--green);background:#f4faf6}.done{opacity:.55}.num{font-weight:800;color:var(--green)}.notice{background:#fff8e8;border:1px solid #f1dfb7;border-radius:12px;padding:12px;color:#66501f;font-size:12px;line-height:1.45}.bar{height:8px;background:#e7eee9;border-radius:20px;overflow:hidden;margin:12px 0}.bar span{display:block;height:100%;width:0;background:var(--green)}footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+</style></head><body>
+<header><h1>🗺️ Kamakura Smart Trip</h1><p>30 December 2026 · Google Maps + GPS trip companion</p></header>
+<main>
+<section class="card"><div class="eyebrow">Trip status</div><p id="status" class="muted">Ready to start</p><div class="bar"><span id="progress"></span></div><div class="eyebrow">Next destination</div><div class="current" id="next">Kita-Kamakura Station</div><p class="muted" id="desc">Start at Kotobuki Flower Home. Google Maps will show the access walk, station and train route.</p>
+<div class="row"><button class="primary" id="start">▶ Start trip</button><button id="pause" disabled>Ⅱ Pause</button></div><div class="row"><button class="dark" id="maps" disabled>↗ Google Maps</button><button id="arrive" disabled>I've arrived</button></div><p class="muted" id="gps">Allow location access when Safari asks.</p></section>
+<section class="card"><div class="eyebrow">Live GPS</div><p id="position" class="muted">Waiting for GPS permission…</p><label class="muted"><input type="checkbox" id="voice" checked> Spoken announcements</label><p class="muted">Keep this page open while tracking. Arrival is detected within about 120 metres; use “I've arrived” if needed.</p></section>
+<section class="card"><div class="eyebrow">Itinerary</div><p class="muted">Use the Google Maps button for turn-by-turn directions at each stop. Times are estimates.</p><div id="list"></div></section>
+<section class="card"><div class="eyebrow">Starting point</div><p class="muted"><b>Kotobuki Flower Home, 3-7-1 Kotobuki, Taito City, Tokyo 111-0042, Japan.</b></p><div class="notice">iPhone Safari may suspend GPS and speech when the page is backgrounded or the phone is locked. Keep this page open and the screen awake. Google Maps opens separately; return here after each leg. This companion cannot read Google Maps' arrival state or control its navigation.</div></section>
+<footer>Trip progress is saved in this browser on this device.</footer></main>
+<script>
+const HOME="Kotobuki Flower Home, 3-7-1 Kotobuki, Taito City, Tokyo 111-0042, Japan";
+const stops=[
+["Kita-Kamakura Station","Around 09:10","transit","Travel from your home address. Maps will choose the station access, transfers and train options.","Kita-Kamakura Station, Kamakura, Kanagawa, Japan",35.3373,139.5454,HOME],
+["Engakuji Temple","09:15–10:15","walking","Explore Engakuji first because winter closing time is earlier.","Engakuji, 409 Yamanouchi, Kamakura, Japan",35.3366,139.5451],
+["Tsurugaoka Hachimangu","10:45–11:30","walking","Walk south through the Kita-Kamakura area.","Tsurugaoka Hachimangu, Kamakura, Japan",35.3261,139.5563],
+["Komachi Street · Lunch","11:30–12:30","walking","Lunch and browse shops near Kamakura Station.","Komachi-dori, Kamakura, Japan",35.3222,139.5562],
+["Hase Station","12:45–13:00","transit","Go to Kamakura Station and take the Enoden to Hase. Check live service.","Hase Station, Kamakura, Japan",35.3129,139.5367],
+["Kotoku-in · Great Buddha","13:00–13:45","walking","Walk from Hase Station to the Great Buddha.","Kotoku-in, Kamakura, Japan",35.3167,139.5359],
+["Hasedera Temple","14:00–15:00","walking","Continue on foot to Hasedera Temple.","Hasedera, Kamakura, Japan",35.3126,139.5350],
+["Yuigahama Beach","15:15–16:00","walking","Enjoy the winter coastline and sea views.","Yuigahama Beach, Kamakura, Japan",35.3088,139.5501],
+["Kamakura Station · Dinner","16:30–17:30","transit","Return to Kamakura Station for dinner, then JR back to Tokyo.","Kamakura Station, Kamakura, Japan",35.3192,139.5503],
+["Kotobuki Flower Home · Finish","Evening","transit","Return to your starting point in Taito City.","Kotobuki Flower Home, 3-7-1 Kotobuki, Taito City, Tokyo 111-0042, Japan",35.7080,139.7900,"Kamakura Station, Kamakura, Japan"]
+];
+let saved=null;try{saved=JSON.parse(localStorage.getItem("kamakura-trip-progress")||"null")}catch(e){}
+let i=saved?.i||0,watch=null,running=false,paused=false,done=new Set(saved?.done||[]);
+const el=id=>document.getElementById(id);
+function urlFor(n){const u=new URL("https://www.google.com/maps/dir/");u.searchParams.set("api","1");u.searchParams.set("origin",n[7]||stops[i-1]?.[4]||HOME);u.searchParams.set("destination",n[4]);u.searchParams.set("travelmode",n[2]);return u.toString()}
+function speak(t){if(el("voice").checked&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}
+function saveProgress(){try{localStorage.setItem("kamakura-trip-progress",JSON.stringify({i,done:[...done]}))}catch(e){}}
+function render(){saveProgress();const n=stops[i];el("next").textContent=n?n[0]:"Trip completed";el("desc").textContent=n?n[3]:"You've completed the itinerary.";el("status").textContent=running?(paused?"Paused":"Trip in progress"):"Ready to start";el("progress").style.width=(done.size/stops.length*100)+"%";el("maps").disabled=!running||paused||!n;el("arrive").disabled=!running||paused||!n;el("list").innerHTML=stops.map((s,j)=>`<div class="stop ${j===i?'active':''} ${done.has(j)?'done':''}"><div class="num">${done.has(j)?"✓":j+1}. ${s[0]}</div><p class="muted">${s[1]} · ${s[2]==="transit"?"Public transport":"Walking"}<br>${s[3]}</p><button onclick="openStop(${j})">Open this stop in Google Maps</button></div>`).join("")}
+window.openStop=j=>location.href=urlFor(stops[j]);
+function dist(a,b){const r=Math.PI/180,R=6371000,d1=(b[0]-a[0])*r,d2=(b[1]-a[1])*r,x=Math.sin(d1/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function mark(){if(i>=stops.length)return;done.add(i);const old=stops[i][0];i++;speak(i<stops.length?"Arrived at "+old+". Next stop: "+stops[i][0]:"Trip complete. You've reached the end of your itinerary.");if(i>=stops.length){running=false;stopGPS()}render()}
+function stopGPS(){if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}}
+function gps(pos){const a=[pos.coords.latitude,pos.coords.longitude];el("position").textContent=a[0].toFixed(5)+", "+a[1].toFixed(5)+" · accuracy ±"+Math.round(pos.coords.accuracy)+" m";el("gps").textContent="GPS active · "+new Date().toLocaleTimeString();const s=stops[i];if(running&&!paused&&s&&i<stops.length-1&&pos.coords.accuracy<100&&dist(a,[s[5],s[6]])<120)mark()}
+function err(e){el("gps").textContent="GPS error: "+e.message+". Check Safari location permission."}
+function startGPS(){if(!navigator.geolocation){el("gps").textContent="GPS is unavailable in this browser.";return}watch=navigator.geolocation.watchPosition(gps,err,{enableHighAccuracy:true,maximumAge:4000,timeout:20000})}
+el("start").onclick=()=>{running=true;paused=false;el("start").disabled=true;el("pause").disabled=false;startGPS();render();speak("Kamakura trip started. First, travel from Kotobuki Flower Home to Kita-Kamakura Station. Open Google Maps for the route.")};
+el("pause").onclick=()=>{paused=!paused;el("pause").textContent=paused?"▶ Resume":"Ⅱ Pause";if(paused)stopGPS();else startGPS();render();speak(paused?"Trip paused":"Trip resumed")};
+el("maps").onclick=()=>{if(stops[i])location.href=urlFor(stops[i])};el("arrive").onclick=mark;render();
+</script></body></html>
